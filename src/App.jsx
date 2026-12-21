@@ -1,8 +1,12 @@
 import { useState } from "react";
 
+// The packaging types, and the unit each one is usually sold in.
+const PACKAGING = { Tin: "litre", Pouch: "litre", Loose: "kilogram" };
+
 export default function App() {
   const [name, setName] = useState("");
   const [type, setType] = useState("Tin");
+  const [unit, setUnit] = useState(PACKAGING.Tin);
   const [price, setPrice] = useState("");
   const [products, setProducts] = useState([]);
   const [holder, setHolder] = useState("Alice");
@@ -11,8 +15,16 @@ export default function App() {
 
   function addProduct(event) {
     event.preventDefault();
-    if (!name.trim() || price === "") return;
-    setProducts([...products, { name: name.trim(), type, price: Number(price) }]);
+    if (!name.trim()) return;
+    // The price may be added later with Update price.
+    const newPrice = price === "" ? null : Number(price);
+    setProducts([...products, { name: name.trim(), type, unit, price: newPrice }]);
+  }
+
+  // Each packaging starts with its usual unit. The shop can still pick the other one.
+  function chooseType(next) {
+    setType(next);
+    setUnit(PACKAGING[next]);
   }
 
   // Changes the price of the product whose name is typed in the form.
@@ -39,10 +51,17 @@ export default function App() {
         </label>
         <label>
           Type
-          <select value={type} onChange={(e) => setType(e.target.value)}>
-            <option>Tin</option>
-            <option>Pouch</option>
-            <option>Loose</option>
+          <select value={type} onChange={(e) => chooseType(e.target.value)}>
+            {Object.keys(PACKAGING).map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Unit
+          <select value={unit} onChange={(e) => setUnit(e.target.value)}>
+            <option>litre</option>
+            <option>kilogram</option>
           </select>
         </label>
         <label>
@@ -55,7 +74,7 @@ export default function App() {
       <ul>
         {products.map((p, i) => (
           <li key={i}>
-            {p.name} {p.type} {p.price.toFixed(2)}
+            {p.name} {p.type} {p.unit} {p.price === null ? "" : p.price.toFixed(2)}
           </li>
         ))}
       </ul>
