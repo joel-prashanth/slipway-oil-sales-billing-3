@@ -1,2 +1,8 @@
-# slipway-oil-sales-billing-3
-Built block by block with Slipway Labs
+# Oil Sales Billing
+
+Built block by block with Slipway Labs. Every commit is one finished block.
+
+```
+npm install
+npm run dev
+```
