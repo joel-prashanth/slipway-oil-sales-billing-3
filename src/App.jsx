@@ -5,6 +5,9 @@ export default function App() {
   const [type, setType] = useState("Tin");
   const [price, setPrice] = useState("");
   const [products, setProducts] = useState([]);
+  const [holder, setHolder] = useState("Alice");
+  const [amount, setAmount] = useState("");
+  const [balances, setBalances] = useState({ Alice: 0, Bob: 0, Charlie: 0 });
 
   function addProduct(event) {
     event.preventDefault();
@@ -18,6 +21,12 @@ export default function App() {
     setProducts(
       products.map((p) => (p.name === name.trim() ? { ...p, price: Number(price) } : p)),
     );
+  }
+
+  // sign is 1 to increase and -1 to decrease the chosen holder's balance.
+  function changeBalance(sign) {
+    if (amount === "") return;
+    setBalances({ ...balances, [holder]: balances[holder] + sign * Number(amount) });
   }
 
   return (
@@ -47,6 +56,29 @@ export default function App() {
         {products.map((p, i) => (
           <li key={i}>
             {p.name} {p.type} {p.price.toFixed(2)}
+          </li>
+        ))}
+      </ul>
+
+      <h2>Credit</h2>
+      <label>
+        Credit holder
+        <select value={holder} onChange={(e) => setHolder(e.target.value)}>
+          {Object.keys(balances).map((h) => (
+            <option key={h}>{h}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Balance
+        <input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
+      </label>
+      <button type="button" onClick={() => changeBalance(1)}>Increase balance</button>
+      <button type="button" onClick={() => changeBalance(-1)}>Decrease balance</button>
+      <ul>
+        {Object.entries(balances).map(([h, balance]) => (
+          <li key={h}>
+            {h} {balance.toFixed(2)}
           </li>
         ))}
       </ul>
