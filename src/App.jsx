@@ -1,17 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // The packaging types, and the unit each one is usually sold in.
 const PACKAGING = { Tin: "litre", Pouch: "litre", Loose: "kilogram" };
+
+// What was saved before the page was closed or reloaded, or the fallback the first time.
+function load(key, fallback) {
+  const saved = localStorage.getItem(key);
+  return saved ? JSON.parse(saved) : fallback;
+}
 
 export default function App() {
   const [name, setName] = useState("");
   const [type, setType] = useState("Tin");
   const [unit, setUnit] = useState(PACKAGING.Tin);
   const [price, setPrice] = useState("");
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(() => load("products", []));
   const [holder, setHolder] = useState("Alice");
   const [amount, setAmount] = useState("");
-  const [balances, setBalances] = useState({ Alice: 0, Bob: 0, Charlie: 0 });
+  const [balances, setBalances] = useState(() => load("balances", { Alice: 0, Bob: 0, Charlie: 0 }));
+
+  // Save each list every time it changes.
+  useEffect(() => localStorage.setItem("products", JSON.stringify(products)), [products]);
+  useEffect(() => localStorage.setItem("balances", JSON.stringify(balances)), [balances]);
 
   function addProduct(event) {
     event.preventDefault();
